@@ -1,32 +1,22 @@
-<<<<<<< HEAD
 <div align="center">
-  <img src="image/savanna-story-banner.webp"
-       width="100%"
-       alt="Savanna Story: Bapoto's Beginning">
-</div>
-=======
 
-
-\<div align="center">
-&#x20; \<img src="assets/savanna-story-banner.webp" width="100%" alt="Savanna Story: Bapoto's Beginning — Promo Prequel">
-\</div>
->>>>>>> 5136021dc9988707b88b402b39df4feeb68a86bb
+<img src="image/savanna-story-bapotos-beginning-banner.png" width="100%" alt="Savanna Story: Bapoto's Beginning — Promo Prequel">
 
 # Savanna Story: Bapoto's Beginning
 
 ### DevOps-инфраструктура для реального игрового проекта
 
+[![Status](https://img.shields.io/badge/STATUS-PLANNING-C58A32?style=for-the-badge)](#roadmap)
+[![Ren'Py](https://img.shields.io/badge/REN'PY-7.4.11-8F2922?style=for-the-badge)](#итоговый-стек)
+[![Ubuntu](https://img.shields.io/badge/UBUNTU_SERVER-24.04_LTS-D66A25?logo=ubuntu&logoColor=white&style=for-the-badge)](#итоговый-стек)
 
-\
+<br>
 
-
-\<br>
-
-
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=18&duration=3200&pause=900&color=D9A441&center=true&vCenter=true&width=700&lines=One+game.+Two+virtual+machines.+A+lot+to+learn.;Building%2C+deploying%2C+monitoring%2C+improving.;Learning+DevOps+through+a+real+project.)](https://git.io/typing-svg)
 
 *От игрового проекта — к инфраструктуре, которую можно развернуть, проверить и объяснить.*
 
-\</div>
+</div>
 
 ---
 
@@ -81,12 +71,12 @@
 
 Сюжет игры остаётся прежним, но у каждой концовки есть дополнительная параллель с повседневными задачами DevOps и системного администрирования.
 
-| Решение Бапото               | Концовка                    | Параллель с эксплуатацией                                                                                              |
-| ---------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| В панике убегает от буйволов | Бапото не внимательный      | Реакция на аварию без диагностики: хаотичные перезапуски и `kill -9` вместо поиска причины. Нет мониторинга и контроля |
-| Доверяет незнакомой гиене    | Не доверяй чужим            | Непроверенные скрипты, открытый наружу порт БД, вход по паролю. Важны SSH-ключи, файервол и минимальные привилегии     |
-| Идёт к маме без воды         | Умей рассчитывать свои силы | Исчерпание ресурсов: заполненный диск, нехватка памяти, отсутствие резервных копий                                     |
-| Сначала пьёт воды            | Бапото счастлив             | Подготовленная система: мониторинг, резервное копирование и автоматизация                                              |
+| Решение Бапото | Концовка | Параллель с эксплуатацией |
+|---|---|---|
+| В панике убегает от буйволов | Бапото не внимательный | Реакция на аварию без диагностики: хаотичные перезапуски и `kill -9` вместо поиска причины. Нет мониторинга и контроля |
+| Доверяет незнакомой гиене | Не доверяй чужим | Непроверенные скрипты, открытый наружу порт БД, вход по паролю. Важны SSH-ключи, файервол и минимальные привилегии |
+| Идёт к маме без воды | Умей рассчитывать свои силы | Исчерпание ресурсов: заполненный диск, нехватка памяти, отсутствие резервных копий |
+| Сначала пьёт воды | Бапото счастлив | Подготовленная система: мониторинг, резервное копирование и автоматизация |
 
 Каждая ситуация станет отдельным практическим сценарием. На стенде я планирую воспроизвести проблему, изучить её симптомы, найти первопричину, применить исправление и описать меры профилактики.
 
@@ -169,7 +159,8 @@ flowchart LR
 
 ## Roadmap
 
-\<details> \<summary>\<strong>Этап 1 · Базовая инфраструктура\</strong> — целевой срок: 20 декабря 2026\</summary>
+<details>
+<summary><strong>Этап 1 · Базовая инфраструктура</strong> — целевой срок: 20 декабря 2026</summary>
 
 - [ ] Структура репозитория, подготовка игры и тестовая веб-сборка
 - [ ] Две ВМ, статические IP, SSH-ключи и файервол
@@ -179,9 +170,10 @@ flowchart LR
 - [ ] Node Exporter, Prometheus и Grafana
 - [ ] Четыре разобранных инцидента
 
-\</details>
+</details>
 
-\<details> \<summary>\<strong>Этап 2 · Автоматизация и оркестрация\</strong> — целевой срок: 1 февраля 2027\</summary>
+<details>
+<summary><strong>Этап 2 · Автоматизация и оркестрация</strong> — целевой срок: 1 февраля 2027</summary>
 
 - [ ] Docker и Docker Compose
 - [ ] GitHub Actions
@@ -189,28 +181,28 @@ flowchart LR
 - [ ] Kubernetes (Minikube)
 - [ ] Итоговая документация
 
-\</details>
+</details>
 
 **Текущее состояние:** на момент публикации реализована игровая часть. Работы над инфраструктурой ещё не начаты. Отмечать задачу выполненной буду только после реализации и проверки результата.
 
 ## Итоговый стек
 
-| Направление             | Технологии                                                                                                                                     | Этап |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| Платформа               | Ubuntu Server 24.04 LTS, VirtualBox                                                                                                            | 1    |
-| Linux администрирование | Файловая иерархия, права (`chmod`, `chown`, SUID/SGID/Sticky), ACL, пользователи и группы, `sudo`/`visudo`, процессы и сигналы, диски и память | 1    |
-| Сети                    | TCP/IP, IPv4, подсети, DHCP, DNS, ICMP, Netplan, режимы сети VirtualBox                                                                        | 1    |
-| Безопасность            | OpenSSH (ключи `ed25519`), `scp`, SSH-туннели, `ufw`, `iptables`, `nftables`                                                                   | 1    |
-| Веб-сервер              | Nginx (виртуальные хосты, reverse proxy), Apache (обзорно), HTTP-коды и диагностика 502/503/504                                                | 1    |
-| Базы данных             | PostgreSQL, SQL, `pg_hba.conf`, `pg_dump`, `pg_restore`                                                                                        | 1    |
-| Автоматизация           | Bash, cron, systemd                                                                                                                            | 1    |
-| Логи                    | `journalctl`, `dmesg`, `grep`, `awk`, `sed`, GoAccess                                                                                          | 1    |
-| Мониторинг              | Node Exporter, Prometheus, Grafana                                                                                                             | 1    |
-| Версионирование         | Git                                                                                                                                            | 1    |
-| Контейнеры              | Docker, Docker Compose                                                                                                                         | 2    |
-| CI/CD                   | GitHub Actions                                                                                                                                 | 2    |
-| Конфигурация как код    | Ansible                                                                                                                                        | 2    |
-| Оркестрация             | Kubernetes (Minikube), `kubectl`                                                                                                               | 2    |
+| Направление | Технологии | Этап |
+|-------------|------------|------|
+| Платформа | Ubuntu Server 24.04 LTS, VirtualBox | 1 |
+| Linux администрирование | Файловая иерархия, права (`chmod`, `chown`, SUID/SGID/Sticky), ACL, пользователи и группы, `sudo`/`visudo`, процессы и сигналы, диски и память | 1 |
+| Сети | TCP/IP, IPv4, подсети, DHCP, DNS, ICMP, Netplan, режимы сети VirtualBox | 1 |
+| Безопасность | OpenSSH (ключи `ed25519`), `scp`, SSH-туннели, `ufw`, `iptables`, `nftables` | 1 |
+| Веб-сервер | Nginx (виртуальные хосты, reverse proxy), Apache (обзорно), HTTP-коды и диагностика 502/503/504 | 1 |
+| Базы данных | PostgreSQL, SQL, `pg_hba.conf`, `pg_dump`, `pg_restore` | 1 |
+| Автоматизация | Bash, cron, systemd | 1 |
+| Логи | `journalctl`, `dmesg`, `grep`, `awk`, `sed`, GoAccess | 1 |
+| Мониторинг | Node Exporter, Prometheus, Grafana | 1 |
+| Версионирование | Git | 1 |
+| Контейнеры | Docker, Docker Compose | 2 |
+| CI/CD | GitHub Actions | 2 |
+| Конфигурация как код | Ansible | 2 |
+| Оркестрация | Kubernetes (Minikube), `kubectl` | 2 |
 
 ## Документация и подход к работе
 
