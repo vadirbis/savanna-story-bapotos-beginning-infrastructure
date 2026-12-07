@@ -1,4 +1,8 @@
 <div align="center">
+  <img src="image/savanna-story-banner.webp"
+       width="100%"
+       alt="Savanna Story: Bapoto's Beginning">
+</div>
 
 # Savanna Story: Bapoto's Beginning
 
