@@ -154,6 +154,7 @@ flowchart LR
 
 - Docker и Docker Compose — упаковать приложение и запускать проект одной командой.
 - GitHub Actions — автоматизировать проверки и сборку при изменениях.
+- GitLab CI/CD и GitLab Runner — настроить альтернативный пайплайн сборки и развёртывания, а также собственный раннер для выполнения задач.
 - Ansible — разворачивать проект на чистой машине одной командой.
 - Kubernetes (Minikube) — запустить приложение в кластере и изучить работу с манифестами и логами.
 
@@ -177,6 +178,7 @@ flowchart LR
 
 - [ ] Docker и Docker Compose
 - [ ] GitHub Actions
+- [ ] GitLab CI/CD и GitLab Runner
 - [ ] Ansible
 - [ ] Kubernetes (Minikube)
 - [ ] Итоговая документация
@@ -201,7 +203,7 @@ flowchart LR
 | Мониторинг | Node Exporter, Prometheus, Grafana | 1 |
 | Версионирование | Git | 1 |
 | Контейнеры | Docker, Docker Compose | 2 |
-| CI/CD | GitHub Actions | 2 |
+| CI/CD | GitHub Actions, GitLab CI/CD, GitLab Runner | 2 |
 | Конфигурация как код | Ansible | 2 |
 | Оркестрация | Kubernetes (Minikube), `kubectl` | 2 |
 
