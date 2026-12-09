@@ -6,13 +6,9 @@
 
 ### DevOps-инфраструктура для моего коммерческого игрового проекта
 
-[![Status](https://img.shields.io/badge/STATUS-PLANNING-C58A32?style=for-the-badge)](#roadmap)
-[![Ren'Py](https://img.shields.io/badge/REN'PY-8.5.3-8F2922?style=for-the-badge)](#итоговый-стек)
-[![Ubuntu](https://img.shields.io/badge/UBUNTU_SERVER-24.04_LTS-D66A25?logo=ubuntu&logoColor=white&style=for-the-badge)](#итоговый-стек)
 
 <br>
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=18&duration=3200&pause=900&color=D9A441&center=true&vCenter=true&width=700&lines=One+game.+Two+virtual+machines.+A+lot+to+learn.;Building%2C+deploying%2C+monitoring%2C+improving.;Learning+DevOps+through+a+real+project.)](https://git.io/typing-svg)
 
 *От игрового проекта — к инфраструктуре, которую можно развернуть, проверить и объяснить.*
 
@@ -238,17 +234,3 @@ flowchart LR
 
 Это игра защищена  © Studio Irbis. Все права защищены. 
 
-## Благодарности и сторонние проекты
-
-При создании оформления и документации этого репозитория я использовал открытые инструменты и проекты, разработанные сообществом. Выражаю искреннюю благодарность их создателям и всем участникам, которые вкладывают своё время и знания в развитие open-source.
-
-- **[Jonah Lawrence (DenverCoder1)](https://github.com/DenverCoder1)** — автор [Readme Typing SVG](https://github.com/DenverCoder1/readme-typing-svg). Спасибо за создание инструмента анимированного текста, который помог сделать оформление README более выразительным.  
-  *MIT License.*
-
-- **[Команда Shields.io и контрибьюторы проекта](https://github.com/badges/shields)** — спасибо за удобный инструмент создания SVG-бейджей, позволяющий наглядно представить технологии и статус проекта.  
-  *MIT / Apache License 2.0.*
-
-- **[Knut Sveidqvist](https://github.com/knsv) и сообщество Mermaid](https://github.com/mermaid-js/mermaid)** — спасибо за создание и развитие Mermaid, благодаря которому архитектурные схемы можно описывать в виде текста и хранить непосредственно в документации.  
-  *MIT License.*
-
-Благодарю всех разработчиков и участников open-source-сообщества за инструменты, знания и возможность использовать результаты их труда в собственных проектах.
