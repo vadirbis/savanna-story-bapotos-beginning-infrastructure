@@ -1,0 +1,43 @@
+
+# Кэш и временные файлы Ren'Py
+game/cache/
+game/saves/
+game/**/cache/
+*.rpyc
+*.rpymc
+*.log
+log.txt
+
+# Сгенерированные файлы перевода и временные данные
+game/tl/*/strings.rpy
+tmp/
+temp/
+
+# Результаты сборки игры
+dists/
+build/
+*-web/
+*.zip
+
+# Секреты и локальные настройки
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pgpass
+id_rsa
+id_ed25519
+
+# Личные планы проекта - не добавлять в Git
+STAGE_1_until_31_dec.md
+STAGE_2_until_1_feb.md
+
+# Системные файлы и настройки редакторов
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Резервные копии файлов Ren'Py
+*.bak
