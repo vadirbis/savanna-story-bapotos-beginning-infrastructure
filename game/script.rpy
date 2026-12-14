@@ -528,3 +528,19 @@ label creditz:
     pause 1
     show text "{p}Автор Ирбис{p}Движок - Ren'Py{p}Музыка:{p}Hunter-Meditation Relaxation Club{p}Final Boss - Valentin Ducloux{p}Thrilling Intense Action Final - Bobby Cole{p}Tribe - Neil Cross{p}Rupture - Remy{p}Funeral Grief - Faithful Fathers{p}Blood Line - Constantine{p}Angel Of Healing - Stephen Rhodes{p}Need To Feel Loved - Adam K & Soha{p}Tears Of Love{p}Следы - Рома Левобережный{p}Jump of the Night (Remix) - Mr.bandana100{p}" at txt_up
     pause 15
+
+
+init python:
+
+    def reset_game_progress():
+
+        # Удаление всех игровых сохранений.
+        for slot in renpy.list_slots():
+            renpy.unlink_save(slot)
+
+        # Сброс постоянных данных и прогресса.
+        persistent._clear(progress=True)
+        renpy.save_persistent()
+
+        # Перезапуск игры.
+        renpy.full_restart()

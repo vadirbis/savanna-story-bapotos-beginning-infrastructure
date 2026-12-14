@@ -320,6 +320,8 @@ screen navigation():
 
         textbutton _("Preferences") action ShowMenu("preferences")
         textbutton _("Gallery") action ShowMenu("gallery")
+        textbutton _("Reset Progress") action Confirm(_("Are you sure you want to delete all saves and reset all progress?"), Function(reset_game_progress))
+
 
         if _in_replay:
 

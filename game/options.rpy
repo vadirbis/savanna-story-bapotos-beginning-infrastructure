@@ -24,7 +24,7 @@ define gui.show_name = False
 
 ## The version of the game.
 
-define config.version = "100000.0"
+define config.version = "400.0"
 
 
 ## Text that is placed on the game's about screen. Place the text between the
