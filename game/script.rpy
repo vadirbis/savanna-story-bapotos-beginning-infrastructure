@@ -127,7 +127,7 @@ pause 9
 
 # АВТОР И РАЗРАБОТЧИК
 
-show text "{size=44}{b}{color=#E5C15B}АВТОР И РАЗРАБОТЧИК{/color}{/b}{/size}{p}{p}{size=32}{color=#F5EAD0}{b}{color=#E5C15B}Ирбис (Irbis){/color}{/b} — мой авторский псевдоним. Я являюсь автором и разработчиком {b}Savanna Story: Diamond Edition{/b} и её бесплатного промо-приквела {b}Bapoto's Beginning{/b}.{p}{p}Я также самостоятельно разрабатываю DevOps-инфраструктуру игрового проекта: серверную архитектуру, автоматизацию развёртывания, мониторинг и техническое сопровождение.{p}{p}Оба игровых проекта являются частью моей авторской вселенной {b}{color=#E5C15B}Savanna Story{/color}{/b}.{/color}{/size}" with dissolve
+show text "{size=44}{b}{color=#E5C15B}АВТОР И РАЗРАБОТЧИК{/color}{/b}{/size}{p}{p}{size=32}{color=#F5EAD0}{b}{color=#E5C15B}Ирбис (Irbis){/color}{/b} — мой авторский псевдоним. Я являюсь автором и разработчиком {b}Savanna Story: Diamond Edition{/b} и её бесплатного промо-приквела {b}Bapoto's Beginning{/b}.{p}{p}Я также самостоятельно разработал DevOps-инфраструктуру игрового проекта: серверную архитектуру, автоматизацию развёртывания, мониторинг и техническое сопровождение.{p}{p}Оба игровых проекта являются частью моей авторской вселенной {b}{color=#E5C15B}Savanna Story{/color}{/b}.{/color}{/size}" with dissolve
 pause 9
 
 # КОММЕРЧЕСКИЙ ПРОЕКТ
@@ -147,12 +147,12 @@ pause 11
 
 # ТЕХНИЧЕСКАЯ ЦЕЛЬ
 
-show text "{size=44}{b}{color=#E5C15B}ТЕХНИЧЕСКАЯ ЦЕЛЬ ПРОЕКТА{/color}{/b}{/size}{p}{p}{size=32}{color=#F5EAD0}Продемонстрировать практическое применение {b}{color=#E5C15B}DevOps-инженерии{/color}{/b} на примере собственного игрового продукта: проектирование серверной инфраструктуры, настройку сетевых служб и безопасности, развёртывание веб-сервера и базы данных, автоматизацию процессов, мониторинг, анализ журналов и обеспечение надёжности системы.{p}{p}Главная задача — создать инфраструктуру, которую можно развернуть, проверить, контролировать и поддерживать на протяжении жизненного цикла проекта.{/color}{/size}" with dissolve
+show text "{size=44}{b}{color=#E5C15B}ЧТО РЕАЛИЗОВАНО В ПРОЕКТЕ{/color}{/b}{/size}{p}{p}{size=32}{color=#F5EAD0}В проекте на практике применена {b}{color=#E5C15B}DevOps-инженерия{/color}{/b} на примере собственного игрового продукта: спроектирована серверная инфраструктура, настроены сетевые службы и безопасность, развёрнуты веб-сервер и база данных, автоматизированы процессы, налажены мониторинг и анализ журналов.{p}{p}Главный результат — инфраструктура, которую можно развернуть, проверить, контролировать и поддерживать на протяжении жизненного цикла проекта.{/color}{/size}" with dissolve
 pause 9
 
 # ТЕХНОЛОГИЧЕСКИЙ СТЕК
 
-show text "{size=44}{b}{color=#E5C15B}ТЕХНОЛОГИЧЕСКИЙ СТЕК{/color}{/b}{/size}{p}{p}{size=27}{color=#F5EAD0}{b}{color=#E5C15B}ЭТАП 1 — БАЗОВАЯ ИНФРАСТРУКТУРА{/color}{/b}{p}{p}Ubuntu Server 24.04 LTS · VirtualBox · Ren'Py 8.5.3{p}{p}Linux CLI · TCP/IP · IPv4 · DHCP · DNS · ICMP · Netplan{p}{p}OpenSSH · SSH-ключи · scp · ufw · iptables · nftables{p}{p}Nginx · Apache · HTTP · PostgreSQL · SQL{p}{p}Bash · Python · cron · systemd · Git{p}{p}Node Exporter · Prometheus · Grafana{p}{p}journalctl · dmesg · GoAccess · grep · awk · sed{p}{p}{b}{color=#E5C15B}ЭТАП 2 — АВТОМАТИЗАЦИЯ И ОРКЕСТРАЦИЯ{/color}{/b}{p}{p}Docker · Docker Compose · GitHub Actions{p}{p}GitLab CI/CD · GitLab Runner · Ansible{p}{p}Kubernetes · Minikube · kubectl{/color}{/size}" with dissolve
+show text "{size=44}{b}{color=#E5C15B}ТЕХНОЛОГИЧЕСКИЙ СТЕК{/color}{/b}{/size}{p}{p}{size=27}{color=#F5EAD0}{b}{color=#E5C15B}ЭТАП 1 — БАЗОВАЯ ИНФРАСТРУКТУРА{/color}{/b}{p}{p}Ubuntu Server 24.04 LTS · VirtualBox · Ren'Py 8.5.3{p}{p}Linux CLI · TCP/IP · IPv4 · DHCP · DNS · ICMP · Netplan{p}{p}OpenSSH · SSH-ключи · scp · ufw · iptables · nftables{p}{p}Nginx · Apache · HTTP · PostgreSQL · SQL{p}{p}Bash · Python · cron · systemd · Git{p}{p}Node Exporter · Prometheus · Grafana{p}{p}journalctl · dmesg · GoAccess · grep · awk · sed{p}{p}{b}{color=#E5C15B}ЭТАП 2 — КОНТЕЙНЕРИЗАЦИЯ И АВТОМАТИЗАЦИЯ{/color}{/b}{p}{p}Docker · Docker Compose · GitHub Actions{/color}{/size}" with dissolve
 pause 13
 
 
