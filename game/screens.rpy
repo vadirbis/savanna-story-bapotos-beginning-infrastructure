@@ -320,6 +320,7 @@ screen navigation():
 
         textbutton _("Preferences") action ShowMenu("preferences")
         textbutton _("Gallery") action ShowMenu("gallery")
+        textbutton _("Architecture") action ShowMenu("architecture")
         textbutton _("Reset Progress") action Confirm(_("Are you sure you want to delete all saves and reset all progress?"), Function(reset_game_progress))
 
 
@@ -1638,3 +1639,347 @@ style slider_vbox:
 style slider_slider:
     variant "small"
     xsize 1800
+
+
+
+
+
+
+## =========================================================
+## DEVOPS ARCHITECTURE — SAVANNA STORY
+## =========================================================
+
+screen architecture():
+
+    tag menu
+    modal True
+
+    ## BACKGROUND
+
+    add "images/architecture_bg.webp" xysize (config.screen_width, config.screen_height)
+    add "#08090688"
+
+    ## MAIN PANEL
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize int(config.screen_width * 0.96)
+        ysize int(config.screen_height * 0.94)
+        padding (30, 20)
+        background "#100F0EEB"
+
+        vbox:
+            spacing 15
+            xfill True
+            yfill True
+
+            ## HEADER
+
+            text "DEVOPS ARCHITECTURE":
+                size 68
+                color "#F5D477"
+                xalign 0.5
+
+            text "SAVANNA STORY: BAPOTO'S BEGINNING":
+                size 23
+                color "#E5D8B8"
+                xalign 0.5
+
+            ## TWO STAGES
+
+            hbox:
+                spacing 20
+                xfill True
+                yfill True
+
+                ## =========================================
+                ## STAGE 1
+                ## =========================================
+
+                frame:
+                    xsize int(config.screen_width * 0.60)
+                    yfill True
+                    padding (22, 18)
+                    background "#20372FEF"
+
+                    vbox:
+                        spacing 12
+                        xfill True
+
+                        text "STAGE 1 — INFRASTRUCTURE":
+                            size 32
+                            color "#F5D477"
+
+                        text "Ubuntu Server 24.04 LTS":
+                            size 27
+                            color "#FFFFFF"
+
+                        text "VirtualBox  |  Host-only Network":
+                            size 22
+                            color "#D8D8D8"
+
+                        text "SSH Keys  |  UFW  |  Restricted sudo":
+                            size 21
+                            color "#E8C978"
+
+                        text "SERVERS":
+                            size 24
+                            color "#F5D477"
+                            xalign 0.5
+
+                        ## SERVER CARDS
+
+                        hbox:
+                            spacing 15
+                            xalign 0.5
+
+                            ## WEB01
+
+                            frame:
+                                xsize 420
+                                background "#142820"
+                                padding (18, 15)
+
+                                vbox:
+                                    spacing 8
+
+                                    text "WEB SERVER":
+                                        size 21
+                                        color "#B9CDAF"
+
+                                    text "web01":
+                                        size 35
+                                        color "#F5D477"
+
+                                    text "Nginx":
+                                        size 29
+                                        color "#FFFFFF"
+
+                                    text "Web application":
+                                        size 21
+                                        color "#D8D8D8"
+
+                                    text "Access logs":
+                                        size 21
+                                        color "#D8D8D8"
+
+                            ## DATA01
+
+                            frame:
+                                xsize 420
+                                background "#142820"
+                                padding (18, 15)
+
+                                vbox:
+                                    spacing 8
+
+                                    text "DATABASE SERVER":
+                                        size 21
+                                        color "#B9CDAF"
+
+                                    text "data01":
+                                        size 35
+                                        color "#F5D477"
+
+                                    text "PostgreSQL":
+                                        size 29
+                                        color "#FFFFFF"
+
+                                    text "Statistics":
+                                        size 21
+                                        color "#D8D8D8"
+
+                                    text "Log records":
+                                        size 21
+                                        color "#D8D8D8"
+
+                        ## DATA PROCESSING
+
+                        text "DATA PROCESSING":
+                            size 24
+                            color "#F5D477"
+                            xalign 0.5
+
+                        text "Nginx access.log":
+                            size 23
+                            color "#FFFFFF"
+                            xalign 0.5
+
+                        text "↓":
+                            size 25
+                            color "#F5D477"
+                            xalign 0.5
+
+                        text "Python Parser":
+                            size 23
+                            color "#FFFFFF"
+                            xalign 0.5
+
+                        text "↓":
+                            size 25
+                            color "#F5D477"
+                            xalign 0.5
+
+                        text "PostgreSQL":
+                            size 23
+                            color "#FFFFFF"
+                            xalign 0.5
+
+                        ## MONITORING
+
+                        text "MONITORING":
+                            size 24
+                            color "#F5D477"
+                            xalign 0.5
+
+                        text "Node Exporter  →  Prometheus  →  Grafana":
+                            size 22
+                            color "#FFFFFF"
+                            xalign 0.5
+
+                        ## AUTOMATION
+
+                        text "Bash  |  Cron  |  systemd  |  Git":
+                            size 22
+                            color "#E8C978"
+                            xalign 0.5
+
+                        text "FOUR INCIDENT SCENARIOS":
+                            size 20
+                            color "#D8D8D8"
+                            xalign 0.5
+
+                ## =========================================
+                ## STAGE 2
+                ## =========================================
+
+                frame:
+                    xfill True
+                    yfill True
+                    padding (22, 18)
+                    background "#443421EF"
+
+                    vbox:
+                        spacing 20
+                        xfill True
+
+                        text "STAGE 2":
+                            size 34
+                            color "#F5D477"
+
+                        text "CONTAINERIZATION":
+                            size 25
+                            color "#FFFFFF"
+
+                        text "AND AUTOMATION":
+                            size 25
+                            color "#FFFFFF"
+
+                        text "Expanding the existing infrastructure":
+                            size 21
+                            color "#D8D8D8"
+
+                        text "↓":
+                            size 30
+                            color "#F5D477"
+                            xalign 0.5
+
+                        ## DOCKER
+
+                        frame:
+                            background "#292117"
+                            padding (20, 18)
+                            xfill True
+
+                            vbox:
+                                spacing 8
+
+                                text "DOCKER":
+                                    size 32
+                                    color "#F5D477"
+
+                                text "Application containerization":
+                                    size 21
+                                    color "#FFFFFF"
+
+                        text "↓":
+                            size 30
+                            color "#F5D477"
+                            xalign 0.5
+
+                        ## DOCKER COMPOSE
+
+                        frame:
+                            background "#292117"
+                            padding (20, 18)
+                            xfill True
+
+                            vbox:
+                                spacing 8
+
+                                text "DOCKER COMPOSE":
+                                    size 30
+                                    color "#F5D477"
+
+                                text "One-command project startup":
+                                    size 21
+                                    color "#FFFFFF"
+
+                        text "↓":
+                            size 30
+                            color "#F5D477"
+                            xalign 0.5
+
+                        ## GITHUB ACTIONS
+
+                        frame:
+                            background "#292117"
+                            padding (20, 18)
+                            xfill True
+
+                            vbox:
+                                spacing 8
+
+                                text "GITHUB ACTIONS":
+                                    size 30
+                                    color "#F5D477"
+
+                                text "Automated checks and builds":
+                                    size 21
+                                    color "#FFFFFF"
+
+            ## =============================================
+            ## PROJECT RESOURCES
+            ## =============================================
+
+            hbox:
+                spacing 25
+                xalign 0.5
+
+                textbutton "DOCUMENTATION":
+                    style "architecture_return_button"
+                    action OpenURL("https://github.com/vadirbis/savanna-story-bapotos-beginning-infrastructure/tree/main/docs")
+
+                textbutton "INFRASTRUCTURE":
+                    style "architecture_return_button"
+                    action OpenURL("https://github.com/vadirbis/savanna-story-bapotos-beginning-infrastructure/tree/main/infra")
+
+                textbutton "RETURN TO MENU":
+                    style "architecture_return_button"
+                    action Return()
+
+
+## =========================================================
+## BUTTON STYLE
+## =========================================================
+
+style architecture_return_button:
+    background "#493719"
+    hover_background "#A77B2E"
+    padding (30, 14)
+
+style architecture_return_button_text:
+    size 25
+    color "#F5D477"
+    hover_color "#FFFFFF"
