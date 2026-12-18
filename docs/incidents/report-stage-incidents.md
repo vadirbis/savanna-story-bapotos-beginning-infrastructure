@@ -496,3 +496,298 @@ sudo visudo -c
 Четвёртый инцидент показал, что для `sudo` важен не только синтаксис правил, но и права на файл. После изменения файлов в `/etc/sudoers.d/` нужно выполнять `sudo visudo -c`.
 
 Главный вывод: при ошибке сначала нужно найти причину по тексту сообщения и проверить её командами, а не менять настройки наугад. Документирование таких случаев в `docs/incidents/` поможет быстрее решать их в дальнейшей работе над инфраструктурой проекта **Savanna Story: Bapoto's Beginning**.
+
+
+
+## Инцидент 5 Apache не запускается: порт 80 уже занят Nginx
+
+> **Проект:** Savanna Story: Bapoto's Beginning — DevOps-инфраструктура  
+> **Репозиторий:** `vadirbis/savanna-story-bapotos-beginning-infrastructure`  
+> **Период выполнения:** 19 декабря 2026 года  
+> **Инструменты:** Ubuntu Server 24.04.5 LTS, `systemctl`, `curl`, `nano`, `apache2ctl`, Apache HTTP Server 2.4, `nginx`, `sudo`  
+> **Продолжение:** этот файл продолжает отчёт `report-stage-incidents.md` (инциденты 1–4, скриншоты 01–14). Нумерация инцидентов и скриншотов продолжается: инцидент 5, скриншоты 15–22.  
+> **Итог:** 19 декабря я разобрал ещё один инцидент на виртуальной машине `web01`: служба `apache2` не запускалась и завершалась с ошибкой `(98)Address already in use: AH00072: make_sock: could not bind to address 0.0.0.0:80`. Причиной был Nginx, который уже занимал порт 80. Я перевёл Apache на порт `8081` в файлах `ports.conf` и `000-default.conf`, проверил конфигурацию командой `apache2ctl configtest` и запустил службу. Инцидент устранён.
+
+
+
+---
+
+### 1. Что я сделал на этом этапе
+
+При настройке веб-сервера на `web01` я попытался запустить Apache рядом с уже работающим Nginx. Служба не стартовала. Я не стал останавливать Nginx «чтобы заработало», а нашёл по журналу причину и перенёс Apache на другой порт.
+
+**Инцидент 5. `apache2.service` завершается с ошибкой `Address already in use` (19 декабря)**
+
+- проверил командой `curl -sI http://127.0.0.1`, кто отвечает на порту 80, и увидел `Server: nginx/1.24.0`;
+- вывел статус службы командой `systemctl status apache2` и нашёл в журнале ошибку `could not bind to address 0.0.0.0:80`;
+- открыл `/etc/apache2/ports.conf` и заменил директиву `Listen 80` на `Listen 8081`;
+- открыл `/etc/apache2/sites-available/000-default.conf` и заменил `<VirtualHost *:80>` на `<VirtualHost *:8081>`;
+- проверил синтаксис командой `sudo apache2ctl configtest` и получил `Syntax OK`;
+- запустил службу командой `sudo systemctl start apache2` и убедился, что она перешла в состояние `active (running)`.
+
+В результате Apache и Nginx больше не конкурируют за один порт: Nginx остаётся на порту 80, а Apache слушает порт 8081.
+
+---
+
+### 2. Хронология
+
+19 декабря на `web01` я запустил `apache2`, и служба завершилась с ошибкой. Сначала я проверил, что на порту 80 уже отвечает Nginx, затем прочитал статус службы: Apache пытался занять `0.0.0.0:80` и `[::]:80`, получил `Address already in use` и остановился с сообщением `no listening sockets available, shutting down`. Два адреса в ошибке — это IPv4 (`0.0.0.0`) и IPv6 (`[::]`): Apache пробует занять оба.
+
+Затем я открыл два файла конфигурации Apache. В `ports.conf` указано, на каких портах сервер слушает соединения, а в `000-default.conf` — для какого порта описан виртуальный хост. Эти значения должны совпадать, поэтому менять пришлось оба файла. После проверки `configtest` я запустил службу, и она заработала.
+
+---
+
+### 3. Подробный ход работы
+
+#### Часть E. Инцидент 5 — Apache не запускается из-за занятого порта 80
+
+##### 15 · `15_error.png` — порт 80 занят Nginx, служба `apache2` в состоянии `failed`
+
+![15](screen-incidents/15_error.png)
+
+Я проверил, какой веб-сервер отвечает на порту 80, и сразу после этого вывел статус службы `apache2`:
+
+```bash
+curl -sI http://127.0.0.1 | head -3
+sudo systemctl status apache2 --no-pager
+```
+
+Разберу команды:
+
+- `curl -sI` — `-s` убирает индикатор загрузки, `-I` запрашивает только заголовки ответа;
+- `http://127.0.0.1` — обращение к самой машине на порт 80 (порт по умолчанию для HTTP);
+- `head -3` — оставляет первые три строки вывода;
+- `systemctl status apache2 --no-pager` — показывает состояние службы и последние строки журнала без постраничного просмотра.
+
+Первая команда вывела:
+
+```text
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Fri, 18 Dec 2026 13:24:25 GMT
+```
+
+Строка `Server: nginx/1.24.0` показывает, что порт 80 занят Nginx. Вторая команда показала, что служба не работает:
+
+```text
+Active: failed (Result: exit-code) since Fri 2026-12-18 12:55:42 UTC; 29min ago
+...
+AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 127.0.1.1. ...
+(98)Address already in use: AH00072: make_sock: could not bind to address [::]:80
+(98)Address already in use: AH00072: make_sock: could not bind to address 0.0.0.0:80
+no listening sockets available, shutting down
+AH00015: Unable to open logs
+apache2.service: Control process exited, code=exited, status=1/FAILURE
+apache2.service: Failed with result 'exit-code'.
+Failed to start apache2.service - The Apache HTTP Server.
+```
+
+Разберу основные строки журнала:
+
+| Строка в выводе | Что она означает |
+|---|---|
+| `Active: failed (Result: exit-code)` | Служба завершилась с ошибкой и сейчас не работает |
+| `AH00558: ... Could not reliably determine the server's fully qualified domain name` | Предупреждение: у Apache не задана директива `ServerName`. Само по себе оно не мешает запуску |
+| `(98)Address already in use: AH00072: make_sock: could not bind to address 0.0.0.0:80` | Apache не смог занять порт 80 на IPv4: он уже используется другой программой (код ошибки `98` — `EADDRINUSE`) |
+| `could not bind to address [::]:80` | То же самое для IPv6 |
+| `no listening sockets available, shutting down` | Apache не получил ни одного порта для прослушивания и завершил работу |
+| `status=1/FAILURE` | `systemd` зафиксировал неуспешное завершение процесса запуска |
+
+Главная ошибка здесь — `Address already in use`, а предупреждение `AH00558` второстепенное. Порт 80 может одновременно слушать только одна программа. Вывод `curl` показывает, что это Nginx, который был настроен на предыдущих шагах и должен остаться на порту 80. Значит, менять нужно Apache.
+
+**Результат:** причина найдена — конфликт портов между Nginx и Apache. Остановка Nginx не подходит, поэтому Apache нужно перенести на другой порт.
+
+##### 16 · `16_error.png` — `ports.conf`: Apache слушает порт 80
+
+![16](screen-incidents/16_error.png)
+
+Я открыл файл с портами Apache в редакторе `nano`:
+
+```bash
+sudo nano /etc/apache2/ports.conf
+```
+
+Содержимое файла:
+
+```text
+# If you just change the port or add more ports here, you will likely also
+# have to change the VirtualHost statement in
+# /etc/apache2/sites-enabled/000-default.conf
+
+Listen 80
+
+<IfModule ssl_module>
+        Listen 443
+</IfModule>
+
+<IfModule mod_gnutls.c>
+        Listen 443
+</IfModule>
+```
+
+Директива `Listen 80` говорит Apache принимать соединения на порту 80, и именно она вызывает конфликт с Nginx. Директивы `Listen 443` относятся к HTTPS и действуют только при подключённых модулях SSL, поэтому их я не трогал. Комментарий в начале файла напоминает: если меняется порт, нужно изменить и `VirtualHost` в `000-default.conf`.
+
+**Результат:** найдена строка, которую нужно изменить, и подсказка, что вторая правка нужна в файле виртуального хоста.
+
+##### 17 · `17_error.png` — меняю `Listen 80` на `Listen 8081`
+
+![17](screen-incidents/17_error.png)
+
+Я заменил в файле одну строку:
+
+```text
+Listen 8081
+```
+
+В заголовке `nano` рядом с именем файла появилась звёздочка (`/etc/apache2/ports.conf *`): файл изменён, но ещё не сохранён. Остальные строки остались прежними. Порт `8081` я выбрал как свободный нестандартный порт для второго веб-сервера: он не занят ни Nginx, ни другими службами, которые я настраивал раньше.
+
+**Результат:** Apache теперь настроен слушать порт `8081`. Нужно сохранить файл и поменять порт в описании виртуального хоста.
+
+##### 18 · `18_error.png` — открываю файл виртуального хоста
+
+![18](screen-incidents/18_error.png)
+
+Следующей командой я открыл файл сайта по умолчанию:
+
+```bash
+sudo nano /etc/apache2/sites-available/000-default.conf
+```
+
+Каталог `sites-available` хранит описания сайтов Apache, а в `sites-enabled` лежат ссылки на включённые из них. Как указано в комментарии `ports.conf`, файл `/etc/apache2/sites-enabled/000-default.conf` — это ссылка на файл из `sites-available`, поэтому правку нужно вносить в исходный файл.
+
+**Результат:** файл виртуального хоста открыт для редактирования.
+
+##### 19 · `19_error.png` — виртуальный хост описан для порта 80
+
+![19](screen-incidents/19_error.png)
+
+В первой строке файла указан порт 80:
+
+```text
+<VirtualHost *:80>
+        ServerAdmin webmaster@localhost
+        DocumentRoot /var/www/html
+        ErrorLog ${APACHE_LOG_DIR}/error.log
+        CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost>
+```
+
+(закомментированные строки с пояснениями я здесь опустил). Основные параметры:
+
+| Параметр | Что он задаёт |
+|---|---|
+| `<VirtualHost *:80>` | Блок применяется к запросам, пришедшим на любой адрес сервера по порту 80 |
+| `ServerAdmin webmaster@localhost` | Адрес администратора, который показывается на страницах ошибок |
+| `DocumentRoot /var/www/html` | Каталог, из которого Apache отдаёт файлы |
+| `ErrorLog` и `CustomLog` | Файлы журналов ошибок и запросов в каталоге `${APACHE_LOG_DIR}` |
+
+Если оставить здесь `*:80`, а в `ports.conf` указать `Listen 8081`, Apache не найдёт виртуальный хост для порта, на котором он слушает, и сайт не будет работать как задумано. Поэтому порты в двух файлах нужно менять вместе.
+
+**Результат:** определено место второй правки — первая строка файла.
+
+##### 20 · `20_error.png` — меняю `*:80` на `*:8081`
+
+![20](screen-incidents/20_error.png)
+
+Я изменил первую строку:
+
+```text
+<VirtualHost *:8081>
+```
+
+Остальное содержимое файла осталось без изменений. Теперь в обоих файлах указан один и тот же порт: `Listen 8081` в `ports.conf` и `<VirtualHost *:8081>` в `000-default.conf`.
+
+**Результат:** конфигурация Apache согласована, остаётся проверить её и запустить службу.
+
+##### 21 · `21_error.png` — проверяю конфигурацию и запускаю службу
+
+![21](screen-incidents/21_error.png)
+
+Перед запуском я проверил синтаксис конфигурации, а затем запустил службу:
+
+```bash
+sudo apache2ctl configtest
+sudo systemctl start apache2
+```
+
+- `apache2ctl configtest` — проверяет файлы конфигурации Apache без запуска сервера;
+- `systemctl start apache2` — запускает службу через `systemd`.
+
+Проверка вывела:
+
+```text
+AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 127.0.1.1. Set the 'ServerName' directive globally to suppress this message
+Syntax OK
+```
+
+Итог проверки — `Syntax OK`: ошибок в конфигурации нет. Предупреждение `AH00558` то же, что и на скриншоте 15: оно сообщает, что директива `ServerName` не задана, и не влияет на работу службы. В рамках инцидента я его не менял. Команда `systemctl start apache2` вернула приглашение без сообщений об ошибках.
+
+**Результат:** конфигурация корректна, служба запущена без ошибок. Нужно проверить её состояние.
+
+##### 22 · `22_error_completed.png` — `apache2` работает
+
+![22](screen-incidents/22_error_completed.png)
+
+Я повторно вывел статус службы:
+
+```bash
+sudo systemctl status apache2 --no-pager
+```
+
+```text
+● apache2.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/apache2.service; enabled; preset: enabled)
+     Active: active (running) since Fri 2026-12-18 13:38:55 UTC; 2min 52s ago
+    Process: 2887 ExecStart=/usr/sbin/apachectl start (code=exited, status=0/SUCCESS)
+   Main PID: 2890 (apache2)
+      Tasks: 55 (limit: 2263)
+     Memory: 5.2M (peak: 5.5M)
+...
+Dec 18 13:38:55 web01 systemd[1]: Started apache2.service - The Apache HTTP Server.
+```
+
+Из вывода видно:
+
+- `Active: active (running)` — служба работает (раньше было `failed`);
+- `enabled` — служба включена в автозапуск, она запустится и после перезагрузки `web01`;
+- `ExecStart=... (code=exited, status=0/SUCCESS)` — команда запуска завершилась успешно;
+- в `CGroup` перечислены три процесса `apache2 -k start` (PID 2890, 2892, 2893): главный процесс и его рабочие процессы;
+- в журнале нет строк `Address already in use`, остались только предупреждение `AH00558` и сообщение `Started apache2.service`.
+
+**Результат:** Apache запущен и слушает порт `8081`, а Nginx продолжает занимать порт 80. Инцидент устранён.
+
+**Почему так произошло и как не допустить повторения.** Оба веб-сервера по умолчанию настроены на порт 80, а одновременно слушать его могут только на разных адресах или портах. Nginx был запущен первым и занял порт, поэтому Apache при старте получил `Address already in use`. Перед установкой и запуском второго веб-сервера нужно заранее решить, какой порт он будет занимать, и проверить занятые порты (например, `ss -tlnp`). При смене порта нужно править сразу два места: `Listen` в `ports.conf` и `<VirtualHost>` в файле сайта.
+
+---
+
+### 4. Таблица инцидентов
+
+| № | Скриншоты | Ситуация | Причина | Решение |
+|---|---|---|---|---|
+| 5 | 15, 16, 17, 18, 19, 20, 21, 22 | `apache2.service` в состоянии `failed`, в журнале `(98)Address already in use: ... could not bind to address 0.0.0.0:80` | Порт 80 уже занят Nginx, а Apache по умолчанию настроен слушать тот же порт | Заменил `Listen 80` на `Listen 8081` в `ports.conf` и `<VirtualHost *:80>` на `<VirtualHost *:8081>` в `000-default.conf`, проверил `sudo apache2ctl configtest` и запустил службу через `sudo systemctl start apache2` |
+
+---
+
+### 5. Итоговое состояние
+
+Продолжая нумерацию из первого отчёта, 19 декабря я также:
+
+16. Проверил командой `curl -sI`, что порт 80 занят Nginx (`Server: nginx/1.24.0`).
+17. Вывел `systemctl status apache2` и нашёл в журнале причину отказа — `Address already in use` на `0.0.0.0:80` и `[::]:80`.
+18. Открыл `/etc/apache2/ports.conf` и заменил `Listen 80` на `Listen 8081`.
+19. Открыл `/etc/apache2/sites-available/000-default.conf` и заменил `<VirtualHost *:80>` на `<VirtualHost *:8081>`.
+20. Проверил конфигурацию командой `sudo apache2ctl configtest` и получил `Syntax OK`.
+21. Запустил службу командой `sudo systemctl start apache2`.
+22. Убедился по `systemctl status`, что `apache2` находится в состоянии `active (running)` и включён в автозапуск.
+
+Настройки Nginx я не менял и службу не останавливал. Предупреждение `AH00558` про `ServerName` осталось: оно не мешает работе и в рамках этого инцидента не устранялось.
+
+---
+
+### 6. Чему я научился
+
+Пятый инцидент показал, как читать журнал службы при ошибке запуска. В выводе `systemctl status` были два вида сообщений: предупреждение `AH00558` и ошибка `AH00072`. Предупреждение не мешало работе, а настоящая причина находилась в строке `(98)Address already in use`. Нужно искать в журнале строку, после которой служба завершается, и не пытаться устранять всё подряд.
+
+Я также разобрался, что один порт на одном адресе может слушать только одна программа, и что быстрое «решение» — остановить Nginx — сломало бы уже настроенную службу. Вместо этого я перенёс Apache на свободный порт. Для этого нужно менять два согласованных места: `Listen` в `ports.conf` и `VirtualHost` в файле сайта. Перед запуском изменённой конфигурации полезно выполнять `apache2ctl configtest`: проверка находит синтаксические ошибки до того, как служба упадёт.
+
+Главный вывод остаётся прежним: при ошибке сначала нужно найти причину по тексту сообщения и проверить её командами, а не менять настройки наугад. Документирование таких случаев в `docs/incidents/` поможет быстрее решать их в дальнейшей работе над инфраструктурой проекта **Savanna Story: Bapoto's Beginning**.
