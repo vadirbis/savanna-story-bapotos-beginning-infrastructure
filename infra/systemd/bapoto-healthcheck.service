@@ -1,0 +1,8 @@
+[Unit]
+Description=Bapoto Website Health Check
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bapoto/healthcheck.sh

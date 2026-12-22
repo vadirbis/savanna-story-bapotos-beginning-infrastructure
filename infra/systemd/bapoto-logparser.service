@@ -1,0 +1,9 @@
+[Unit]
+Description=Bapoto Nginx Access Log Parser
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/bapoto/db.env
+ExecStart=/usr/bin/python3 /usr/local/bin/bapoto/parse_access_log.py

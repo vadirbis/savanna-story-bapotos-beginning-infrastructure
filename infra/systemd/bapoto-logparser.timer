@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Bapoto Nginx Access Log Parser every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=10s
+Unit=bapoto-logparser.service
+
+[Install]
+WantedBy=timers.target

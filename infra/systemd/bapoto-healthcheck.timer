@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Bapoto Website Health Check every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=1min
+Unit=bapoto-healthcheck.service
+
+[Install]
+WantedBy=timers.target

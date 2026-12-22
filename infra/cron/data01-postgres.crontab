@@ -1,0 +1,1 @@
+0 2 * * * /usr/local/bin/backup_bapoto_db.sh >> /var/backups/bapoto/cron.log 2>&1

@@ -1,0 +1,2 @@
+* * * * * /usr/local/bin/bapoto/parse_access_log.py >> /var/log/bapoto-parser.log 2>&1
+*/5 * * * * /usr/local/bin/bapoto/healthcheck.sh >> /var/log/bapoto-healthcheck.log 2>&1
