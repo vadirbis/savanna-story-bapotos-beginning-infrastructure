@@ -1,0 +1,10 @@
+services:
+  web:
+    build: .
+    image: savanna-story-bapoto-promo:1.0
+    container_name: savanna-story-bapoto-promo
+    ports:
+      - "192.168.56.10:8082:80"
+    volumes:
+      - /var/www/bapoto/releases/manual-1:/usr/share/nginx/html:ro
+    restart: unless-stopped  
