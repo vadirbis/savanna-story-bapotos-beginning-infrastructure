@@ -6,6 +6,32 @@
 > **Инструменты:** Node Exporter, Prometheus, `promtool`, Grafana 13.4.1, PostgreSQL 16, `apt`, `ufw`, `ss`, `curl`, OpenSSH, Git Bash (MINGW64), браузер, Oracle VM VirtualBox  
 > **Итог:** я установил Node Exporter на `web01` и `data01`, настроил на `data01` Prometheus и Grafana, подключил два источника данных (Prometheus и PostgreSQL), импортировал дашборд метрик серверов, собрал свой дашборд статистики сайта, сверил его цифры с SQL-запросами, сохранил конфигурации в репозиторий и открыл Grafana через SSH-туннель.
 
+[← Предыдущий отчёт](report-stage-1-07-automation.md) · [Следующий отчёт →](report-stage-1-09-incident.md)
+
+## Содержание
+
+- [1. Что я сделал на этом этапе](#1-что-я-сделал-на-этом-этапе)
+- [2. Хронология](#2-хронология)
+- [3. Подробный ход работы](#3-подробный-ход-работы)
+  - [Часть A. Node Exporter на `web01`](#часть-a-node-exporter-на-web01)
+  - [Часть B. Node Exporter на `data01`](#часть-b-node-exporter-на-data01)
+  - [Часть C. Установка и настройка Prometheus](#часть-c-установка-и-настройка-prometheus)
+  - [Часть D. Установка Grafana](#часть-d-установка-grafana)
+  - [Часть E. Источник данных Prometheus](#часть-e-источник-данных-prometheus)
+  - [Часть F. Дашборд Node Exporter Full](#часть-f-дашборд-node-exporter-full)
+  - [Часть G. Источник данных PostgreSQL](#часть-g-источник-данных-postgresql)
+  - [Часть H. Свой дашборд: запросы по кодам ответа](#часть-h-свой-дашборд-запросы-по-кодам-ответа)
+  - [Часть I. Панели общего числа запросов и популярных путей](#часть-i-панели-общего-числа-запросов-и-популярных-путей)
+  - [Часть J. Проверка дашборда под нагрузкой](#часть-j-проверка-дашборда-под-нагрузкой)
+  - [Часть K. Сохранение в репозиторий](#часть-k-сохранение-в-репозиторий)
+  - [Часть L. SSH-туннель](#часть-l-ssh-туннель)
+  - [Часть M. Снимки машин](#часть-m-снимки-машин)
+- [4. Возникшие замечания и их решение](#4-возникшие-замечания-и-их-решение)
+- [5. Итог восьмой части](#5-итог-восьмой-части)
+- [6. Чему я научился](#6-чему-я-научился)
+
+---
+
 ### 1. Что я сделал на этом этапе
 
 - установил Node Exporter на обе машины и проверил, что он отдаёт метрики;
@@ -21,17 +47,23 @@
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 ### 2. Хронология
 
 Работу я выполнял 23–24 декабря 2026 года. Сначала я поставил Node Exporter на обе машины, затем настроил Prometheus и убедился, что все цели отвечают. После этого установил Grafana, подключил источники данных, импортировал готовый дашборд и собрал свой. В конце проверил его под нагрузкой, сохранил файлы в репозиторий, открыл Grafana через туннель и перешёл к снимкам машин.
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 ### 3. Подробный ход работы
+
+[⬆ К содержанию](#содержание)
 
 #### Часть A. Node Exporter на `web01`
 
-##### 407 · `407_prometheus.png` — устанавливаю Node Exporter
+##### Скрин 1 — устанавливаю Node Exporter
 
 ![407](screenshots/407_prometheus.png)
 
@@ -41,7 +73,7 @@ sudo apt install -y prometheus-node-exporter
 
 Node Exporter — небольшая служба, которая показывает состояние машины (процессор, память, диск, сеть) в виде метрик.
 
-##### 408 · `408_prometheus.png` — проверяю службу
+##### Скрин 2 — проверяю службу
 
 ![408](screenshots/408_prometheus.png)
 
@@ -51,7 +83,7 @@ systemctl status prometheus-node-exporter --no-pager | head -5
 
 Служба в состоянии **active (running)** и включена в автозапуск (`enabled`).
 
-##### 409 · `409_prometheus.png` — читаю метрики
+##### Скрин 3 — читаю метрики
 
 ![409](screenshots/409_prometheus.png)
 
@@ -61,7 +93,7 @@ curl -s http://127.0.0.1:9100/metrics | head -5
 
 Экспортер отвечает на порту `9100`. Строки `# HELP` описывают метрику, `# TYPE` задаёт её тип (`gauge` — значение, которое может расти и убывать), а далее идёт само значение.
 
-##### 410 · `410_prometheus.png` — открываю порт 9100
+##### Скрин 4 — открываю порт 9100
 
 ![410](screenshots/410_prometheus.png)
 
@@ -75,21 +107,23 @@ sudo ufw allow from 192.168.56.20 to any port 9100 proto tcp
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть B. Node Exporter на `data01`
 
-##### 411 · `411_prometheus.png` — устанавливаю экспортер
+##### Скрин 5 — устанавливаю экспортер
 
 ![411](screenshots/411_prometheus.png)
 
 Та же команда установки `prometheus-node-exporter`, теперь на `data01`.
 
-##### 412 · `412_prometheus.png` — проверяю службу
+##### Скрин 6 — проверяю службу
 
 ![412](screenshots/412_prometheus.png)
 
 Служба **active (running)** и `enabled`.
 
-##### 413 · `413_prometheus.png` — читаю метрики
+##### Скрин 7 — читаю метрики
 
 ![413](screenshots/413_prometheus.png)
 
@@ -99,9 +133,11 @@ sudo ufw allow from 192.168.56.20 to any port 9100 proto tcp
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть C. Установка и настройка Prometheus
 
-##### 414 · `414_prometheus.png` — устанавливаю Prometheus
+##### Скрин 8 — устанавливаю Prometheus
 
 ![414](screenshots/414_prometheus.png)
 
@@ -109,7 +145,7 @@ sudo ufw allow from 192.168.56.20 to any port 9100 proto tcp
 sudo apt install -y prometheus
 ```
 
-##### 415 · `415_prometheus.png` — делаю резервную копию конфигурации
+##### Скрин 9 — делаю резервную копию конфигурации
 
 ![415](screenshots/415_prometheus.png)
 
@@ -117,7 +153,7 @@ sudo apt install -y prometheus
 sudo cp /etc/prometheus/prometheus.yml /etc/prometheus/prometheus.yml.bak
 ```
 
-##### 416 · `416_prometheus.png` — открываю конфигурацию
+##### Скрин 10 — открываю конфигурацию
 
 ![416](screenshots/416_prometheus.png)
 
@@ -125,13 +161,13 @@ sudo cp /etc/prometheus/prometheus.yml /etc/prometheus/prometheus.yml.bak
 sudo nano /etc/prometheus/prometheus.yml
 ```
 
-##### 417 · `417_prometheus.png` — изучаю исходный файл
+##### Скрин 11 — изучаю исходный файл
 
 ![417](screenshots/417_prometheus.png)
 
 В примере из пакета есть интервалы опроса, `external_labels`, секция Alertmanager и две задачи: `prometheus` (сам себя) и `node` (только `localhost:9100`).
 
-##### 418 · `418_prometheus.png` — описываю свои цели
+##### Скрин 12 — описываю свои цели
 
 ![418](screenshots/418_prometheus.png)
 
@@ -157,7 +193,7 @@ scrape_configs:
 
 `scrape_interval: 15s` — метрики собираются каждые 15 секунд. Метка `host` позволяет различать машины по имени, а не только по адресу. Секции, которые мне пока не нужны, я убрал.
 
-##### 419 · `419_prometheus.png` — проверяю синтаксис
+##### Скрин 13 — проверяю синтаксис
 
 ![419](screenshots/419_prometheus.png)
 
@@ -167,7 +203,7 @@ promtool check config /etc/prometheus/prometheus.yml
 
 Ответ `SUCCESS`: файл корректен.
 
-##### 420 · `420_prometheus.png` — перезапускаю службу
+##### Скрин 14 — перезапускаю службу
 
 ![420](screenshots/420_prometheus.png)
 
@@ -175,7 +211,7 @@ promtool check config /etc/prometheus/prometheus.yml
 sudo systemctl restart prometheus
 ```
 
-##### 421 · `421_prometheus.png` — проверяю порт
+##### Скрин 15 — проверяю порт
 
 ![421](screenshots/421_prometheus.png)
 
@@ -185,7 +221,7 @@ sudo ss -tlnp | grep 9090
 
 Процесс `prometheus` слушает порт `9090` на всех адресах (`*`), поэтому доступ нужно ограничить файерволом.
 
-##### 422 · `422_prometheus.png` — открываю порт только для Windows-хоста
+##### Скрин 16 — открываю порт только для Windows-хоста
 
 ![422](screenshots/422_prometheus.png)
 
@@ -193,13 +229,13 @@ sudo ss -tlnp | grep 9090
 sudo ufw allow from 192.168.56.1 to any port 9090 proto tcp
 ```
 
-##### 423 · `423_prometheus.png` — открываю веб-интерфейс
+##### Скрин 17 — открываю веб-интерфейс
 
 ![423](screenshots/423_prometheus.png)
 
 По адресу `http://192.168.56.20:9090` открылась страница запросов Prometheus.
 
-##### 424 · `424_prometheus.png` — проверяю цели запросом `up`
+##### Скрин 18 — проверяю цели запросом `up`
 
 ![424](screenshots/424_prometheus.png)
 
@@ -222,7 +258,7 @@ parse_access_log.py (web01) ── INSERT ────► PostgreSQL            
 
 **Pull-модель** означает, что Prometheus сам по расписанию забирает метрики у целей по HTTP (`GET /metrics`), а экспортеры ничего ему не отправляют. Они только отвечают на запрос. Поэтому список целей хранится в одном месте (`prometheus.yml`), а недоступная машина сразу видна как `up = 0`. Из этого же следует настройка файервола: на `web01` порт `9100` открыт для `data01`, потому что соединение начинает Prometheus.
 
-##### 425 · `425_prometheus.png` — проверяю метрику нагрузки
+##### Скрин 19 — проверяю метрику нагрузки
 
 ![425](screenshots/425_prometheus.png)
 
@@ -232,9 +268,11 @@ parse_access_log.py (web01) ── INSERT ────► PostgreSQL            
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть D. Установка Grafana
 
-##### 426 · `426_prometheus.png` — ставлю вспомогательные пакеты
+##### Скрин 20 — ставлю вспомогательные пакеты
 
 ![426](screenshots/426_prometheus.png)
 
@@ -242,7 +280,7 @@ parse_access_log.py (web01) ── INSERT ────► PostgreSQL            
 sudo apt install -y apt-transport-https software-properties-common wget gpg
 ```
 
-##### 427 · `427_prometheus.png` — создаю каталог ключей
+##### Скрин 21 — создаю каталог ключей
 
 ![427](screenshots/427_prometheus.png)
 
@@ -250,7 +288,7 @@ sudo apt install -y apt-transport-https software-properties-common wget gpg
 sudo mkdir -p /etc/apt/keyrings
 ```
 
-##### 428 · `428_prometheus.png` — добавляю ключ репозитория
+##### Скрин 22 — добавляю ключ репозитория
 
 ![428](screenshots/428_prometheus.png)
 
@@ -260,7 +298,7 @@ wget -q -O - https://apt.grafana.com/gpg.key | gpg --dearmor | sudo tee /etc/apt
 
 По этому ключу `apt` проверяет подпись пакетов Grafana.
 
-##### 429 · `429_prometheus.png` — подключаю репозиторий
+##### Скрин 23 — подключаю репозиторий
 
 ![429](screenshots/429_prometheus.png)
 
@@ -268,7 +306,7 @@ wget -q -O - https://apt.grafana.com/gpg.key | gpg --dearmor | sudo tee /etc/apt
 echo "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main" | sudo tee /etc/apt/sources.list.d/grafana.list
 ```
 
-##### 430 · `430_prometheus.png` — обновляю список пакетов
+##### Скрин 24 — обновляю список пакетов
 
 ![430](screenshots/430_prometheus.png)
 
@@ -276,7 +314,7 @@ echo "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stab
 sudo apt update
 ```
 
-##### 431 · `431_grafana.png` — устанавливаю Grafana
+##### Скрин 25 — устанавливаю Grafana
 
 ![431](screenshots/431_grafana.png)
 
@@ -286,7 +324,7 @@ sudo apt update
 sudo apt install -y grafana
 ```
 
-##### 432 · `432_grafana.png` — включаю службу
+##### Скрин 26 — включаю службу
 
 ![432](screenshots/432_grafana.png)
 
@@ -296,7 +334,7 @@ sudo systemctl enable --now grafana-server
 
 `enable --now` добавляет службу в автозапуск и сразу запускает её.
 
-##### 433 · `433_grafana.png` — открываю порт 3000 и проверяю службу
+##### Скрин 27 — открываю порт 3000 и проверяю службу
 
 ![433](screenshots/433_grafana.png)
 
@@ -307,39 +345,39 @@ systemctl status grafana-server --no-pager | head -5
 
 Порт открыт только для Windows-хоста, служба **active (running)**.
 
-##### 434 · `434_grafana.png` — открываю страницу входа
+##### Скрин 28 — открываю страницу входа
 
 ![434](screenshots/434_grafana.png)
 
 Адрес `http://192.168.56.20:3000`, версия Grafana 13.4.1.
 
-##### 435 · `435_grafana.png` — выполняю первый вход
+##### Скрин 29 — выполняю первый вход
 
 ![435](screenshots/435_grafana.png)
 
 Для первого входа используются стандартные `admin` / `admin`.
 
-##### 436 · `436_grafana.png` — Grafana просит сменить пароль
+##### Скрин 30 — Grafana просит сменить пароль
 
 ![436](screenshots/436_grafana.png)
 
-##### 437 · `437_grafana.png` — задаю новый пароль
+##### Скрин 31 — задаю новый пароль
 
 ![437](screenshots/437_grafana.png)
 
 Стандартный пароль известен всем, поэтому я заменил его. Новый пароль на скриншоте скрыт.
 
-##### 438 · `438_grafana.png` — открывается главная страница
+##### Скрин 32 — открывается главная страница
 
 ![438](screenshots/438_grafana.png)
 
-##### 439 · `439_grafana.png` — заполняю профиль
+##### Скрин 33 — заполняю профиль
 
 ![439](screenshots/439_grafana.png)
 
 В поле имени указал `Irbis`.
 
-##### 440 · `440_grafana.png` — проверяю профиль
+##### Скрин 34 — проверяю профиль
 
 ![440](screenshots/440_grafana.png)
 
@@ -349,35 +387,37 @@ systemctl status grafana-server --no-pager | head -5
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть E. Источник данных Prometheus
 
-##### 441 · `441_grafana.png` — открываю источники данных
+##### Скрин 35 — открываю источники данных
 
 ![441](screenshots/441_grafana.png)
 
 **Connections → Data sources**, источников пока нет.
 
-##### 442 · `442_grafana.png` — выбираю Prometheus
+##### Скрин 36 — выбираю Prometheus
 
 ![442](screenshots/442_grafana.png)
 
-##### 443 · `443_grafana.png` — открываю настройки
+##### Скрин 37 — открываю настройки
 
 ![443](screenshots/443_grafana.png)
 
 Поле **Prometheus server URL** пустое, `localhost:9090` в нём — только подсказка.
 
-##### 444 · `444_grafana.png` — указываю адрес
+##### Скрин 38 — указываю адрес
 
 ![444](screenshots/444_grafana.png)
 
 `http://127.0.0.1:9090`: Grafana и Prometheus работают на одной машине, поэтому запрос не выходит в сеть.
 
-##### 445 · `445_grafana.png` — нажимаю Save & test
+##### Скрин 39 — нажимаю Save & test
 
 ![445](screenshots/445_grafana.png)
 
-##### 446 · `446_grafana.png` — проверка пройдена
+##### Скрин 40 — проверка пройдена
 
 ![446](screenshots/446_grafana.png)
 
@@ -387,37 +427,39 @@ systemctl status grafana-server --no-pager | head -5
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть F. Дашборд Node Exporter Full
 
-##### 447 · `447_grafana.png` — открываю импорт
+##### Скрин 41 — открываю импорт
 
 ![447](screenshots/447_grafana.png)
 
 **Dashboards → New → Import dashboard.**
 
-##### 448 · `448_grafana.png` — указываю номер дашборда
+##### Скрин 42 — указываю номер дашборда
 
 ![448](screenshots/448_grafana.png)
 
 Ввёл `1860` — это номер готового дашборда на grafana.com.
 
-##### 449 · `449_grafana.png` — проверяю параметры
+##### Скрин 43 — проверяю параметры
 
 ![449](screenshots/449_grafana.png)
 
 Название **Node Exporter Full**, автор `rfmoz`.
 
-##### 450 · `450_grafana.png` — нажимаю Import
+##### Скрин 44 — нажимаю Import
 
 ![450](screenshots/450_grafana.png)
 
-##### 451 · `451_grafana.png` — метрики `data01`
+##### Скрин 45 — метрики `data01`
 
 ![451](screenshots/451_grafana.png)
 
 CPU 9,9 %, RAM 34,1 %, корневой раздел 71,1 % из 11 GiB. На графике диска виден скачок занятого места: за заполнением этого раздела нужно следить.
 
-##### 452 · `452_grafana.png` — метрики `web01`
+##### Скрин 46 — метрики `web01`
 
 ![452](screenshots/452_grafana.png)
 
@@ -427,19 +469,21 @@ CPU 2,3 %, RAM 17,8 %, корневой раздел 49,4 %. Машину я в�
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть G. Источник данных PostgreSQL
 
-##### 453 · `453_grafana.png` — выбираю PostgreSQL
+##### Скрин 47 — выбираю PostgreSQL
 
 ![453](screenshots/453_grafana.png)
 
-##### 454 · `454_grafana.png` — задаю сервер и базу
+##### Скрин 48 — задаю сервер и базу
 
 ![454](screenshots/454_grafana.png)
 
 Host `127.0.0.1:5432`, база `bapoto_stats`. Подключение локальное, и для него уже действует стандартная строка `host all all 127.0.0.1/32` в `pg_hba.conf`. Поэтому отдельное правило для Grafana, о котором я писал в Части 6, не понадобилось.
 
-##### 455 · `455_grafana.png` — указываю роль
+##### Скрин 49 — указываю роль
 
 ![455](screenshots/455_grafana.png)
 
@@ -449,7 +493,7 @@ Host `127.0.0.1:5432`, база `bapoto_stats`. Подключение лока�
 
 Grafana не проверяет, безопасен ли SQL в панели: она выполнит то, что написано. Если бы она подключалась под `bapoto_app`, ошибочный или злонамеренный запрос `DELETE` или `DROP TABLE` уничтожил бы статистику. У `grafana_ro` есть только чтение таблицы `access_log` и трёх представлений, поэтому изменить данные через Grafana нельзя, даже если кто-то получит доступ к её интерфейсу. Это принцип наименьших привилегий.
 
-##### 456 · `456_grafana.png` — проверяю подключение
+##### Скрин 50 — проверяю подключение
 
 ![456](screenshots/456_grafana.png)
 
@@ -459,47 +503,49 @@ Grafana не проверяет, безопасен ли SQL в панели: о
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть H. Свой дашборд: запросы по кодам ответа
 
-##### 457 · `457_grafana.png` — создаю дашборд
+##### Скрин 51 — создаю дашборд
 
 ![457](screenshots/457_grafana.png)
 
 **New → New dashboard.** В списке уже есть Node Exporter Full.
 
-##### 458 · `458_grafana.png` — пустой дашборд
+##### Скрин 52 — пустой дашборд
 
 ![458](screenshots/458_grafana.png)
 
-##### 459 · `459_grafana.png` — добавляю панель
+##### Скрин 53 — добавляю панель
 
 ![459](screenshots/459_grafana.png)
 
 Нажимаю **Configure visualization**.
 
-##### 460 · `460_grafana.png` — открывается редактор панели
+##### Скрин 54 — открывается редактор панели
 
 ![460](screenshots/460_grafana.png)
 
 По умолчанию выбран источник `prometheus`.
 
-##### 461 · `461_grafana.png` — меняю источник
+##### Скрин 55 — меняю источник
 
 ![461](screenshots/461_grafana.png)
 
 Выбираю `grafana-postgresql-datasource`.
 
-##### 462 · `462_grafana.png` — режим Builder
+##### Скрин 56 — режим Builder
 
 ![462](screenshots/462_grafana.png)
 
-##### 463 · `463_grafana.png` — переключаюсь в Code
+##### Скрин 57 — переключаюсь в Code
 
 ![463](screenshots/463_grafana.png)
 
 В этом режиме SQL пишется вручную.
 
-##### 464 · `464_grafana.png` — начало запроса
+##### Скрин 58 — начало запроса
 
 ![464](screenshots/464_grafana.png)
 
@@ -511,37 +557,37 @@ GROUP BY 1, 2
 ORDER BY 1
 ```
 
-##### 465 · `465_grafana.png` — конец запроса
+##### Скрин 59 — конец запроса
 
 ![465](screenshots/465_grafana.png)
 
 `$__timeGroupAlias` группирует записи по минутам, `$__timeFilter` берёт только выбранный на дашборде период, а `status::text AS metric` делает отдельную линию для каждого кода ответа.
 
-##### 466 · `466_grafana.png` — первый результат
+##### Скрин 60 — первый результат
 
 ![466](screenshots/466_grafana.png)
 
 При формате **Table** линия называется `value`, без разделения по кодам.
 
-##### 467 · `467_grafana.png` — меняю формат
+##### Скрин 61 — меняю формат
 
 ![467](screenshots/467_grafana.png)
 
 С форматом **Time series** в легенде появился код `200`.
 
-##### 468 · `468_grafana.png` — называю панель
+##### Скрин 62 — называю панель
 
 ![468](screenshots/468_grafana.png)
 
 `HTTP Requests by Status`, с описанием. Ровные точки раз в 5 минут совпадают с расписанием `healthcheck.sh` в `cron`, то есть это в основном мои собственные проверки сайта.
 
-##### 469 · `469_grafana.png` — сохраняю дашборд
+##### Скрин 63 — сохраняю дашборд
 
 ![469](screenshots/469_grafana.png)
 
 В окне сохранения подставилось название панели. Позже я переименовал дашборд.
 
-##### 470 · `470_grafana.png` — дашборд сохранён
+##### Скрин 64 — дашборд сохранён
 
 ![470](screenshots/470_grafana.png)
 
@@ -549,9 +595,11 @@ ORDER BY 1
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть I. Панели общего числа запросов и популярных путей
 
-##### 471 · `471_grafana.png` — считаю все запросы
+##### Скрин 65 — считаю все запросы
 
 ![471](screenshots/471_grafana.png)
 
@@ -561,19 +609,19 @@ SELECT count(*) AS requests FROM access_log WHERE $__timeFilter(ts)
 
 Результат `20`, сначала в виде шкалы.
 
-##### 472 · `472_grafana.png` — выбираю тип Stat
+##### Скрин 66 — выбираю тип Stat
 
 ![472](screenshots/472_grafana.png)
 
 Для одного числа удобнее крупный показатель.
 
-##### 473 · `473_grafana.png` — на дашборде две панели
+##### Скрин 67 — на дашборде две панели
 
 ![473](screenshots/473_grafana.png)
 
 Вторая панель называется **Total Requests**.
 
-##### 474 · `474_grafana.png` — запрос популярных путей
+##### Скрин 68 — запрос популярных путей
 
 ![474](screenshots/474_grafana.png)
 
@@ -586,31 +634,31 @@ ORDER BY requests DESC
 LIMIT 10
 ```
 
-##### 475 · `475_grafana.png` — конец запроса
+##### Скрин 69 — конец запроса
 
 ![475](screenshots/475_grafana.png)
 
 `ORDER BY requests DESC LIMIT 10` оставляет десять самых частых путей. Круговая диаграмма с одним путём показывает только `100%`.
 
-##### 476 · `476_grafana.png` — меняю на Bar chart
+##### Скрин 70 — меняю на Bar chart
 
 ![476](screenshots/476_grafana.png)
 
 Столбцы показывают количество запросов по каждому пути.
 
-##### 477 · `477_grafana.png` — три панели
+##### Скрин 71 — три панели
 
 ![477](screenshots/477_grafana.png)
 
 Добавлена панель **Top Paths**.
 
-##### 478 · `478_grafana.png` — переименовываю дашборд
+##### Скрин 72 — переименовываю дашборд
 
 ![478](screenshots/478_grafana.png)
 
 Название `Savanna Story: Bapoto's Beginning - Promo`, добавлено описание, расположение панелей — **Auto**.
 
-##### 479 · `479_grafana.png` — панели в один ряд
+##### Скрин 73 — панели в один ряд
 
 ![479](screenshots/479_grafana.png)
 
@@ -618,9 +666,11 @@ LIMIT 10
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть J. Проверка дашборда под нагрузкой
 
-##### 480 · `480_grafana.png` — делаю 60 успешных запросов
+##### Скрин 74 — делаю 60 успешных запросов
 
 ![480](screenshots/480_grafana.png)
 
@@ -628,7 +678,7 @@ LIMIT 10
 for i in $(seq 1 60); do curl -s -o /dev/null http://192.168.56.10:8080/; done
 ```
 
-##### 481 · `481_grafana.png` — делаю 15 ошибочных запросов
+##### Скрин 75 — делаю 15 ошибочных запросов
 
 ![481](screenshots/481_grafana.png)
 
@@ -636,7 +686,7 @@ for i in $(seq 1 60); do curl -s -o /dev/null http://192.168.56.10:8080/; done
 for i in $(seq 1 15); do curl -s -o /dev/null http://192.168.56.10:8080/nope; done
 ```
 
-##### 482 · `482_grafana.png` — проверяю записи в базе
+##### Скрин 76 — проверяю записи в базе
 
 ![482](screenshots/482_grafana.png)
 
@@ -646,13 +696,13 @@ sudo -u postgres psql -d bapoto_stats -c "SELECT status, COUNT(*) AS requests FR
 
 За всё время: `200` — 146, `304` — 12, `404` — 15. Мои 15 ошибочных запросов дошли до базы.
 
-##### 483 · `483_grafana.png` — смотрю дашборд за 24 часа
+##### Скрин 77 — смотрю дашборд за 24 часа
 
 ![483](screenshots/483_grafana.png)
 
 Всего `104` запроса, на графике всплески `200` (60) и `404` (15), в Top Paths появился `/nope`.
 
-##### 484 · `484_grafana.png` — сверяю с SQL
+##### Скрин 78 — сверяю с SQL
 
 ![484](screenshots/484_grafana.png)
 
@@ -663,13 +713,13 @@ SELECT COUNT(*) AS requests_last_24h FROM access_log WHERE ts >= NOW() - INTERVA
 
 Всего в таблице 175 записей, за 24 часа — `104`, как на дашборде. Время в базе указано в UTC, а Grafana показывает местное время браузера.
 
-##### 485 · `485_grafana.png` — значение обновилось
+##### Скрин 79 — значение обновилось
 
 ![485](screenshots/485_grafana.png)
 
 Стало `105`: пришла ещё одна запись.
 
-##### 486 · `486_grafana.png` — повторяю сверку
+##### Скрин 80 — повторяю сверку
 
 ![486](screenshots/486_grafana.png)
 
@@ -679,21 +729,23 @@ SELECT COUNT(*) AS requests_last_24h FROM access_log WHERE ts >= NOW() - INTERVA
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть K. Сохранение в репозиторий
 
-##### 487 · `487_grafana.png` — открываю экспорт дашборда
+##### Скрин 81 — открываю экспорт дашборда
 
 ![487](screenshots/487_grafana.png)
 
 Выбираю **Export as code**.
 
-##### 488 · `488_grafana.png` — выгружаю JSON
+##### Скрин 82 — выгружаю JSON
 
 ![488](screenshots/488_grafana.png)
 
 Нажимаю **Download file**.
 
-##### 489 · `489_grafana.png` — проверяю файл в репозитории
+##### Скрин 83 — проверяю файл в репозитории
 
 ![489](screenshots/489_grafana.png)
 
@@ -705,7 +757,7 @@ ls -la
 
 В `infra/monitoring/` лежит `Savanna Story_ Bapoto's Beginning - Promo dashboard.json` (15704 байта).
 
-##### 490 · `490_grafana.png` — сохраняю `prometheus.yml`
+##### Скрин 84 — сохраняю `prometheus.yml`
 
 ![490](screenshots/490_grafana.png)
 
@@ -720,9 +772,11 @@ cat monitoring/prometheus.yml
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть L. SSH-туннель
 
-##### 491 · `491_grafana.png` — открываю туннель
+##### Скрин 85 — открываю туннель
 
 ![491](screenshots/491_grafana.png)
 
@@ -736,13 +790,13 @@ ssh -F /c/Projects/ssh/config -N -L 3001:localhost:3000 data01
 
 Туннель даёт доступ к службе на сервере, не открывая её порт в сеть: трафик идёт внутри зашифрованного SSH-соединения, а вход защищён моим ключом. Это полезно, потому что Grafana работает по обычному HTTP и без туннеля пароль передаётся по сети открытым. Так же можно добраться до службы, которая слушает только `localhost`. Сейчас порт `3000` для моего хоста всё ещё открыт напрямую, поэтому здесь я проверил туннель как второй, защищённый способ входа.
 
-##### 492 · `492_grafana.png` — открываю Grafana через туннель
+##### Скрин 86 — открываю Grafana через туннель
 
 ![492](screenshots/492_grafana.png)
 
 По адресу `http://localhost:3001` открылась страница входа.
 
-##### 493 · `493_grafana.png` — проверяю дашборд
+##### Скрин 87 — проверяю дашборд
 
 ![493](screenshots/493_grafana.png)
 
@@ -765,15 +819,17 @@ ssh -F /c/Projects/ssh/config -N -L 3001:localhost:3000 data01
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 #### Часть M. Снимки машин
 
-##### 494 · `494_final.png` — снимок `web01`
+##### Скрин 88 — снимок `web01`
 
 ![494](screenshots/494_final.png)
 
 Открыл окно создания снимка и задал имя `Prometheus Grafana`.
 
-##### 495 · `495_final.png` — снимок `data01`
+##### Скрин 89 — снимок `data01`
 
 ![495](screenshots/495_final.png)
 
@@ -783,15 +839,19 @@ ssh -F /c/Projects/ssh/config -N -L 3001:localhost:3000 data01
 
 ---
 
+[⬆ К содержанию](#содержание)
+
 ### 4. Возникшие замечания и их решение
 
 | Ситуация | Что я увидел | Как решил |
 |---|---|---|
-| Одна линия `value` без кодов (466) | Формат запроса `Table` | Переключил на `Time series` (467) |
-| Круговая диаграмма с одним путём (474–475) | Только `100%`, сравнивать нечего | Заменил на `Bar chart` (476) |
-| Дашборд получил имя панели (469) | `HTTP Requests by Status` | Переименовал дашборд (478) |
-| Prometheus слушает все адреса (421) | `*:9090` | Разрешил порт в `ufw` только для `192.168.56.1` (422) |
+| Одна линия `value` без кодов (скрин 60) | Формат запроса `Table` | Переключил на `Time series` (скрин 61) |
+| Круговая диаграмма с одним путём (скрины 68–69) | Только `100%`, сравнивать нечего | Заменил на `Bar chart` (скрин 70) |
+| Дашборд получил имя панели (скрин 63) | `HTTP Requests by Status` | Переименовал дашборд (скрин 72) |
+| Prometheus слушает все адреса (скрин 15) | `*:9090` | Разрешил порт в `ufw` только для `192.168.56.1` (скрин 16) |
 | Что ещё не сделано | Алерты не настроены, Grafana и Prometheus работают по HTTP | Учесть на следующих этапах |
+
+[⬆ К содержанию](#содержание)
 
 ### 5. Итог восьмой части
 
@@ -806,6 +866,13 @@ ssh -F /c/Projects/ssh/config -N -L 3001:localhost:3000 data01
 7. Дашборд и `prometheus.yml` сохранены в `infra/monitoring/`. Коммит на этих скриншотах не зафиксирован.
 8. Проверен вход через SSH-туннель.
 
+[⬆ К содержанию](#содержание)
+
 ### 6. Чему я научился
 
 Я разобрался, как устроен мониторинг из трёх частей: экспортер отдаёт метрики, Prometheus их забирает и хранит, Grafana показывает. Научился писать SQL для панелей с фильтром по времени, выбирать подходящий тип графика и проверять дашборд не на глаз, а сверкой с базой. Также понял, зачем Grafana отдельная роль только для чтения и как SSH-туннель даёт доступ к службе без открытия лишнего порта.
+
+
+---
+
+[⬆ К содержанию](#содержание) · [← Предыдущий отчёт](report-stage-1-07-automation.md) · [Следующий отчёт →](report-stage-1-09-incident.md)
