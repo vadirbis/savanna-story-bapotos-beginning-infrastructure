@@ -1147,4 +1147,4 @@ sudo cat /var/backups/bapoto/backup.log
 
 ---
 
-[⬆ К содержанию](#содержание) · [← Предыдущий отчёт](report-stage-2-11-CI_CD_final.md)
+[⬆ К содержанию](#содержание) [← Предыдущий отчёт] · (../report-stage-2-11-CI_CD_final.md)
