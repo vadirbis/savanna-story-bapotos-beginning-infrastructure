@@ -12,7 +12,7 @@
 
 ---
 
-[← Предыдущий отчёт](report-stage-2-11-CI_CD_final.md)
+[← Предыдущий отчёт](../report-stage-2-11-CI_CD_final.md)
 
 ## Содержание
 

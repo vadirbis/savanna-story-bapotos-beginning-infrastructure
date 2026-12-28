@@ -8,7 +8,7 @@
 > **Инструменты:** Git Bash (MINGW64), Git, GitHub Actions, GitHub Pages, YAML  
 > **Итог:** я настроил автоматическую выкладку: после `git push` в `main` GitHub Actions публикует папку `site/` на GitHub Pages. Первый запуск прошёл успешно, игра открылась на `vadirbis.github.io`.
 
-[← Предыдущий отчёт](report-stage-2-10-docker.md) · [Следующий отчёт →](report-stage-incidents.md)
+[← Предыдущий отчёт](report-stage-2-10-docker.md) · [Следующий отчёт об инцидентах →](incidents/report-stage-incidents.md)
 
 ## Содержание
 
@@ -275,4 +275,4 @@ git push
 
 ---
 
-[⬆ К содержанию](#содержание) · [← Предыдущий отчёт](report-stage-2-10-docker.md) · [Следующий отчёт →](incidents/report-stage-incidents.md)
+[⬆ К содержанию](#содержание) · [← Предыдущий отчёт](report-stage-2-10-docker.md) · [Следующий отчёт об инцидентах →](incidents/report-stage-incidents.md)

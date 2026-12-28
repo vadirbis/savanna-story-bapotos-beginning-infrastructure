@@ -209,3 +209,7 @@ flowchart LR
 
 Эта игра защищена  © Studio Irbis. Все права защищены. 
 
+##  Социальные сети
+
+- [Telegram](https://t.me/vadirbis)
+- [Instagram](https://www.instagram.com/vadim_bure_musin?jplx=MWh1bjhzNnB1c3hjNQ%3D%3D)
